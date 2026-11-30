@@ -188,13 +188,16 @@ export const useMachineUptimeStats = (
 
 export const useOperatorProductivity = (
   params: OperatorProductivityParams = {},
-  refreshKey?: number
+  refreshKey?: number,
+  enabled = true
 ) => {
   const [records, setRecords] = useState<OperatorProductivityRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const fetchRecords = async () => {
       try {
         setLoading(true);
@@ -209,7 +212,7 @@ export const useOperatorProductivity = (
     };
 
     fetchRecords();
-  }, [params, refreshKey]);
+  }, [params, refreshKey, enabled]);
 
   return { records, loading, error };
 };

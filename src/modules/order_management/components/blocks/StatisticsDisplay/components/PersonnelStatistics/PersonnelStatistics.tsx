@@ -41,7 +41,10 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     return p;
   }, [filters.dateFrom, filters.dateTo, filters.search, filters.operatorId, filters.machineId, filters.stageId]);
 
-  const { records, loading, error } = useOperatorProductivity(params);
+  // Запрос отправляем только когда пользователь выбрал хотя бы один фильтр
+  const hasActiveFilters = Object.keys(params).length > 0;
+
+  const { records, loading, error } = useOperatorProductivity(params, undefined, hasActiveFilters);
 
   const handleQuickPeriod = (id: QuickPeriod) => {
     if (id === 'custom') {
@@ -270,6 +273,17 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
       {/* Отчёт */}
       <div className={styles.report}>
+        {!hasActiveFilters && !loading && (
+          <div className={styles.empty}>
+            <div className={styles.emptyIco}>📋</div>
+            <h3>Нет выбранных фильтров</h3>
+            <p>
+              Выберите хотя бы один параметр для фильтрации (поиск, этап, станок или оператор)
+              или задайте период, чтобы получить данные.
+            </p>
+          </div>
+        )}
+
         {loading && (
           <div className={styles.empty}>
             <div className={styles.emptyIco}>⏳</div>
@@ -285,7 +299,7 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           </div>
         )}
 
-        {!loading && !error && records.length === 0 && (
+        {!loading && !error && hasActiveFilters && records.length === 0 && (
           <div className={styles.empty}>
             <div className={styles.emptyIco}>📋</div>
             <h3>Данные не найдены</h3>
