@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import styles from './OperatorBindingModal.module.css';
 import useOperatorBindingMaster from '../../../../hooks/masterPage/useOperatorBindingMaster';
 import type {
@@ -544,7 +545,8 @@ const OperatorBindingModal: React.FC<OperatorBindingModalProps> = ({ isOpen, onC
     );
   };
 
-  return (
+  // ===== Рендер содержимого модального окна =====
+  const renderModalContent = () => (
     <>
       {/* Основной backdrop модального окна */}
       <div className={styles.backdrop} onClick={onClose}>
@@ -648,6 +650,14 @@ const OperatorBindingModal: React.FC<OperatorBindingModalProps> = ({ isOpen, onC
       )}
     </>
   );
+
+  // ===== Рендер через Portal в body. =====
+  // Модалка вложена в Header, у которого position: relative + z-index: 1,
+  // поэтому создаётся контекст наложения (stacking context). z-index 1000
+  // внутри него не позволяет модалке вылезти поверх карточков станков
+  // (у которых кнопки с z-index: 10). Portal выносит модалку из этого
+  // контекста, и её z-index применяется глобально.
+  return createPortal(renderModalContent(), document.body);
 };
 
 export default OperatorBindingModal;
