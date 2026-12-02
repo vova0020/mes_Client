@@ -14,6 +14,11 @@ export interface WorkMonitorOperatorDto {
   stageName: string | null;
   operatorNumber: number | null;
   boundAt: string | null;
+  /**
+   * Общее время привязки к рабочему месту за сегодня (в секундах).
+   * Рассчитывается на сервере.
+   */
+  totalBoundSecondsToday: number;
 }
 
 /**

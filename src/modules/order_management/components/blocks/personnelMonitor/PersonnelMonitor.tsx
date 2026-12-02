@@ -5,21 +5,16 @@ import styles from './PersonnelMonitor.module.css';
 
 type StatusFilter = 'all' | 'linked' | 'unlinked';
 
-const formatMins = (m: number): string =>
-  `${Math.floor(m / 60)} ч ${String(m % 60).padStart(2, '0')} мин`;
-
-const fullName = (e: WorkMonitorOperatorDto): string => `${e.lastName} ${e.firstName}`;
-
-/**
- * Сколько времени прошло с момента привязки (в минутах).
- * Для непривязанных операторов — 0.
- */
-const currentDurationMinutes = (e: WorkMonitorOperatorDto): number => {
-  if (!e.boundAt) return 0;
-  const bound = new Date(e.boundAt).getTime();
-  const now = Date.now();
-  return Math.max(0, Math.floor((now - bound) / 60000));
+const formatDuration = (seconds: number): string => {
+  if (!seconds || seconds <= 0) return '—';
+  const totalSeconds = Math.floor(seconds);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
 };
+const fullName = (e: WorkMonitorOperatorDto): string => `${e.lastName} ${e.firstName}`;
 
 const PersonnelMonitor: React.FC = () => {
   const { operators, loading, error } = useOperatorWorkMonitor();
@@ -170,7 +165,7 @@ const PersonnelMonitor: React.FC = () => {
                     {e.boundAt ? new Date(e.boundAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—'}
                   </td>
                   <td className={styles.cellRight}>
-                    <b>{e.isBound ? formatMins(currentDurationMinutes(e)) : '—'}</b>
+                    <b>{formatDuration(e.totalBoundSecondsToday)}</b>
                   </td>
                 </tr>
               ))
