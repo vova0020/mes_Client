@@ -26,6 +26,10 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
 
   const [activePeriod, setActivePeriod] = useState<QuickPeriod | null>(null);
 
+  // Отмечаем, что пользователь взаимодействовал с выпадающими списками
+  // (даже выбор «Все этапы»/«Все станки»/«Все операторы» считается фильтром)
+  const [hasInteracted, setHasInteracted] = useState(false);
+
   const { operators } = useOperators();
   const { stages } = useStages();
   const { machines } = useMachines();
@@ -42,7 +46,7 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   }, [filters.dateFrom, filters.dateTo, filters.search, filters.operatorId, filters.machineId, filters.stageId]);
 
   // Запрос отправляем только когда пользователь выбрал хотя бы один фильтр
-  const hasActiveFilters = Object.keys(params).length > 0;
+  const hasActiveFilters = hasInteracted || Object.keys(params).length > 0;
 
   const { records, loading, error } = useOperatorProductivity(params, undefined, hasActiveFilters);
 
@@ -71,6 +75,7 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const handleReset = () => {
     setFilters({ dateFrom: '', dateTo: '', search: '', operatorId: '', machineId: '', stageId: '' });
     setActivePeriod(null);
+    setHasInteracted(false);
   };
 
   const formatSeconds = (s: number) => {
@@ -206,12 +211,13 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <select
             className={styles.select}
             value={filters.stageId}
-            onChange={(e) =>
+            onChange={(e) => {
+              setHasInteracted(true);
               setFilters((f) => ({
                 ...f,
                 stageId: e.target.value === '' ? '' : Number(e.target.value),
-              }))
-            }
+              }));
+            }}
           >
             <option value="">Все этапы</option>
             {stages.map((s) => (
@@ -227,12 +233,13 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <select
             className={styles.select}
             value={filters.machineId}
-            onChange={(e) =>
+            onChange={(e) => {
+              setHasInteracted(true);
               setFilters((f) => ({
                 ...f,
                 machineId: e.target.value === '' ? '' : Number(e.target.value),
-              }))
-            }
+              }));
+            }}
           >
             <option value="">Все станки</option>
             {machines.map((m) => (
@@ -248,12 +255,13 @@ const PersonnelStatistics: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
           <select
             className={styles.select}
             value={filters.operatorId}
-            onChange={(e) =>
+            onChange={(e) => {
+              setHasInteracted(true);
               setFilters((f) => ({
                 ...f,
                 operatorId: e.target.value === '' ? '' : Number(e.target.value),
-              }))
-            }
+              }));
+            }}
           >
             <option value="">Все операторы</option>
             {operators.map((o) => (
